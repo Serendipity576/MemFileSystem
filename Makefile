@@ -4,7 +4,7 @@ OUT_DIR := $(PROJECT_DIR)out
 JAVA_FILES := $(wildcard $(SRC_DIR)/*.java)
 JAVAC := $(shell command -v javac 2>/dev/null)
 
-.PHONY: run compile clean
+.PHONY: run compile clean submit
 
 run: compile
 	java -cp "$(OUT_DIR)" Main
@@ -16,3 +16,9 @@ compile:
 
 clean:
 	rm -rf "$(OUT_DIR)"
+
+submit:
+	mkdir -p submission/src
+	rm -rf submission/src/*
+	cp src/*.java submission/src/
+	zip -r submission.zip submission
