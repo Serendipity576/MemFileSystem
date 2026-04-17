@@ -1,0 +1,18 @@
+PROJECT_DIR := $(dir $(abspath $(lastword $(MAKEFILE_LIST))))
+SRC_DIR := $(PROJECT_DIR)src
+OUT_DIR := $(PROJECT_DIR)out
+JAVA_FILES := $(wildcard $(SRC_DIR)/*.java)
+JAVAC := $(shell command -v javac 2>/dev/null)
+
+.PHONY: run compile clean
+
+run: compile
+	java -cp "$(OUT_DIR)" Main
+
+compile:
+	rm -rf "$(OUT_DIR)"
+	mkdir -p "$(OUT_DIR)"
+	$(JAVAC) -g:lines,vars,source -d "$(OUT_DIR)" $(JAVA_FILES)
+
+clean:
+	rm -rf "$(OUT_DIR)"
