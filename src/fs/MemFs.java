@@ -1,7 +1,14 @@
+package fs;
+
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+
+import fs.node.DirectoryNode;
+import fs.node.FileNode;
+import fs.node.Node;
+import util.PathUtil;
 
 public class MemFs {
     private Node root;
@@ -14,11 +21,11 @@ public class MemFs {
         String parentPath = PathUtil.parentPath(path);
         String fileName = PathUtil.fileName(path);
         Node parentNode = resolve(parentPath);
-        
+
         if (parentNode.isDirectory() == false) {
             throw new FsException("invalid parent path:" + parentPath);
         }
-        
+
         DirectoryNode parentDir = (DirectoryNode) parentNode;
         DirectoryNode child = new DirectoryNode(fileName, parentDir);
         parentDir.addChild(child);
@@ -43,7 +50,7 @@ public class MemFs {
             throw new FsException("invalid parent path:" + parentPath);
         }
 
-        DirectoryNode parentDir = (DirectoryNode) parentNode;    
+        DirectoryNode parentDir = (DirectoryNode) parentNode;
         Optional<Node> existing = parentDir.child(fileName);
 
         if (existing.isPresent()) {
@@ -74,7 +81,7 @@ public class MemFs {
         }
 
         Node current = root;
-        String[] parts =  path.split("/");
+        String[] parts = path.split("/");
         for (String part : parts) {
             if (part.isEmpty()) {
                 continue;
@@ -84,8 +91,8 @@ public class MemFs {
                 throw new FsException("not a directory in path: " + path);
             }
             Node child = ((DirectoryNode) current)
-                        .child(part)
-                        .orElseThrow(() -> new FsException("path not found: " + path));
+                    .child(part)
+                    .orElseThrow(() -> new FsException("path not found: " + path));
             current = child;
         }
         return current;

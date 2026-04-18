@@ -1,7 +1,7 @@
 PROJECT_DIR := $(dir $(abspath $(lastword $(MAKEFILE_LIST))))
 SRC_DIR := $(PROJECT_DIR)src
 OUT_DIR := $(PROJECT_DIR)out
-JAVA_FILES := $(wildcard $(SRC_DIR)/*.java)
+JAVA_FILES := $(shell find "$(SRC_DIR)" -name '*.java')
 JAVAC := $(shell command -v javac 2>/dev/null)
 
 .PHONY: run compile clean submit test
@@ -23,5 +23,5 @@ test: compile
 submit:
 	mkdir -p submission/src
 	rm -rf submission/src/*
-	cp src/*.java submission/src/
+	find src -name '*.java' | while read -r file; do mkdir -p "submission/src/$$(dirname "$$file")"; cp "$$file" "submission/src/$$file"; done
 	zip -r submission.zip submission
