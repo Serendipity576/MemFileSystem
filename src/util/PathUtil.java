@@ -17,8 +17,16 @@ public final class PathUtil {
             throw new IllegalArgumentException("path is empty");
         }
 
+        while (path.startsWith("./")) {
+            path = path.substring(2);
+        }
+
+        if (".".equals(path)) {
+            return "/";
+        }
+
         if (!path.startsWith("/")) {
-            throw new IllegalArgumentException("path must be absolute: " + path);
+            path = "/" + path;
         }
 
         String[] parts = path.split("/+");
@@ -62,7 +70,7 @@ public final class PathUtil {
         path = normalize(path);
 
         if ("/".equals(path)) {
-            return "/";
+            throw new IllegalArgumentException("path has no file name: /");
         }
 
         int lastSlash = path.lastIndexOf('/');

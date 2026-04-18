@@ -19,6 +19,11 @@ public class MemFs {
     }
 
     public void mkdir(String path) {
+        String normalizedPath = PathUtil.normalize(path);
+        if ("/".equals(normalizedPath)) {
+            throw new FsException("invalid path: /");
+        }
+
         String parentPath = PathUtil.parentPath(path);
         String fileName = PathUtil.fileName(path);
         Node parentNode = resolve(parentPath);
@@ -45,6 +50,11 @@ public class MemFs {
     public void touch(String path, long size) {
         if (size < 0) {
             throw new FsException("invalid file size: " + size);
+        }
+
+        String normalizedPath = PathUtil.normalize(path);
+        if ("/".equals(normalizedPath)) {
+            throw new FsException("invalid path: /");
         }
 
         String parentPath = PathUtil.parentPath(path);
