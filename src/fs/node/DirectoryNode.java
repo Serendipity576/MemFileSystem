@@ -25,8 +25,19 @@ public class DirectoryNode extends AbstractNode {
 
     @Override
     public long size(SizeContext ctx) {
+        if (ctx == null) {
+            ctx = new SizeContext();
+        }
+
+        if (!ctx.markVisited(this)) {
+            return 0L;
+        }
+
         long total = 0L;
         for (Node child : children.values()) {
+            if (child.isLink() && !ctx.followLinks()) {
+                continue;
+            }
             total += child.size(ctx);
         }
         return total;

@@ -21,6 +21,14 @@ public class FileNode extends AbstractNode {
 
     @Override
     public long size(SizeContext ctx) {
+        if (ctx == null) {
+            return size;
+        }
+
+        if (!ctx.markVisited(this)) {
+            return 0L;
+        }
+
         return size;
     }
 

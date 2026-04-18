@@ -8,6 +8,7 @@ import java.util.Optional;
 import fs.node.DirectoryNode;
 import fs.node.FileNode;
 import fs.node.Node;
+import fs.node.SizeContext;
 import util.PathUtil;
 
 public class MemFs {
@@ -70,18 +71,20 @@ public class MemFs {
     }
 
     public void info(String path) {
+        info(path, true);
+    }
+
+    public void info(String path, boolean followLinks) {
         Node node = resolve(path);
 
-        System.out.println(node.size(null));
+        System.out.println(node.size(new SizeContext(followLinks)));
     }
 
     private Node resolve(String path) {
-        if (path == null || path.isEmpty()) {
-            throw new FsException("path is empty");
-        }
+        String normalizedPath = PathUtil.normalize(path);
 
         Node current = root;
-        String[] parts = path.split("/");
+        String[] parts = normalizedPath.split("/");
         for (String part : parts) {
             if (part.isEmpty()) {
                 continue;
@@ -92,7 +95,7 @@ public class MemFs {
             }
             Node child = ((DirectoryNode) current)
                     .child(part)
-                    .orElseThrow(() -> new FsException("path not found: " + path));
+                    .orElseThrow(() -> new FsException("path not found: " + normalizedPath));
             current = child;
         }
         return current;

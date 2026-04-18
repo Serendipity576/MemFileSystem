@@ -1,21 +1,47 @@
 package util;
 
+import java.util.ArrayDeque;
+import java.util.Deque;
+
 public final class PathUtil {
     private PathUtil() {
     }
 
-    private static String normalize(String path) {
-        if (path == null || path.isEmpty()) {
+    public static String normalize(String path) {
+        if (path == null) {
             throw new IllegalArgumentException("path is empty");
         }
 
-        path = path.replaceAll("/+", "/");
-
-        if (path.length() > 1 && path.endsWith("/")) {
-            path = path.substring(0, path.length() - 1);
+        path = path.trim();
+        if (path.isEmpty()) {
+            throw new IllegalArgumentException("path is empty");
         }
 
-        return path;
+        if (!path.startsWith("/")) {
+            throw new IllegalArgumentException("path must be absolute: " + path);
+        }
+
+        String[] parts = path.split("/+");
+        Deque<String> normalizedParts = new ArrayDeque<>();
+
+        for (String part : parts) {
+            if (part.isEmpty() || ".".equals(part)) {
+                continue;
+            }
+            if ("..".equals(part)) {
+                if (!normalizedParts.isEmpty()) {
+                    normalizedParts.removeLast();
+                }
+                continue;
+            }
+            normalizedParts.addLast(part);
+        }
+
+        if (normalizedParts.isEmpty()) {
+            return "/";
+        }
+
+        return "/" + String.join("/", normalizedParts);
     }
 
     public static String parentPath(String path) {
