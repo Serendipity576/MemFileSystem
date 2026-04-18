@@ -8,6 +8,7 @@ public class CliParsers {
     }
 
     public void run() {
+        @SuppressWarnings("resource")
         Scanner sc = new Scanner(System.in);
 
         while (sc.hasNextLine()) {
