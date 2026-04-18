@@ -1,4 +1,8 @@
+package cli;
+
 import java.util.Scanner;
+
+import fs.MemFs;
 
 public class CliParsers {
     private final MemFs fs;

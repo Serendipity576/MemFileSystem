@@ -1,7 +1,15 @@
+package fs;
+
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+
+import fs.node.DirectoryNode;
+import fs.node.FileNode;
+import fs.node.Node;
+import fs.node.SizeContext;
+import util.PathUtil;
 
 public class MemFs {
     private Node root;
@@ -35,6 +43,10 @@ public class MemFs {
     }
 
     public void touch(String path, long size) {
+        if (size < 0) {
+            throw new FsException("invalid file size: " + size);
+        }
+
         String parentPath = PathUtil.parentPath(path);
         String fileName = PathUtil.fileName(path);
         Node parentNode = resolve(parentPath);

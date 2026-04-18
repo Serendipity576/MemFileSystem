@@ -1,0 +1,3 @@
+TOUCH /neg.txt -1
+TOUCH /ok.txt 5
+INFO /

@@ -1,3 +1,5 @@
+package fs.node;
+
 import java.util.List;
 
 public interface Node {
