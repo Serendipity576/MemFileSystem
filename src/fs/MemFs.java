@@ -24,15 +24,12 @@ public class MemFs {
             throw new FsException("invalid path: /");
         }
 
-        String parentPath = PathUtil.parentPath(path);
-        String fileName = PathUtil.fileName(path);
-        Node parentNode = resolve(parentPath);
-
-        if (parentNode.isDirectory() == false) {
-            throw new FsException("invalid parent path:" + parentPath);
+        String fileName = PathUtil.fileName(normalizedPath);
+        DirectoryNode parentDir = resolveParentForCreate(path);
+        if (parentDir.hasChild(fileName)) {
+            parentDir.removeChild(fileName);
         }
 
-        DirectoryNode parentDir = (DirectoryNode) parentNode;
         DirectoryNode child = new DirectoryNode(fileName, parentDir);
         parentDir.addChild(child);
     }
@@ -57,15 +54,8 @@ public class MemFs {
             throw new FsException("invalid path: /");
         }
 
-        String parentPath = PathUtil.parentPath(path);
-        String fileName = PathUtil.fileName(path);
-        Node parentNode = resolve(parentPath);
-
-        if (parentNode.isDirectory() == false) {
-            throw new FsException("invalid parent path:" + parentPath);
-        }
-
-        DirectoryNode parentDir = (DirectoryNode) parentNode;
+        String fileName = PathUtil.fileName(normalizedPath);
+        DirectoryNode parentDir = resolveParentForCreate(path);
         Optional<Node> existing = parentDir.child(fileName);
 
         if (existing.isPresent()) {
@@ -85,6 +75,44 @@ public class MemFs {
 
         FileNode newFile = new FileNode(fileName, parentDir, size);
         parentDir.addChild(newFile);
+    }
+
+    private DirectoryNode resolveParentForCreate(String rawPath) {
+        String path = rawPath == null ? "" : rawPath.trim();
+        while (path.startsWith("./")) {
+            path = path.substring(2);
+        }
+        if (!path.startsWith("/")) {
+            path = "/" + path;
+        }
+
+        String[] parts = path.split("/+");
+        List<String> normalizedRawParts = new ArrayList<>();
+        for (String part : parts) {
+            if (part.isEmpty() || ".".equals(part)) {
+                continue;
+            }
+            normalizedRawParts.add(part);
+        }
+
+        DirectoryNode current = (DirectoryNode) root;
+        for (int i = 0; i < normalizedRawParts.size() - 1; i++) {
+            String part = normalizedRawParts.get(i);
+            if ("..".equals(part)) {
+                if (current.parent() != null) {
+                    current = current.parent();
+                }
+                continue;
+            }
+
+            Node next = current.child(part)
+                    .orElseThrow(() -> new FsException("invalid parent path: " + rawPath));
+            if (!next.isDirectory()) {
+                throw new FsException("invalid parent path: " + rawPath);
+            }
+            current = (DirectoryNode) next;
+        }
+        return current;
     }
 
     public void info(String path) {
