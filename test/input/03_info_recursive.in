@@ -1,0 +1,6 @@
+MKDIR /usr
+MKDIR /usr/local
+TOUCH /usr/local/test.txt 100
+TOUCH /readme.md 50
+INFO /
+INFO /usr

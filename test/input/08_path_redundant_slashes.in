@@ -1,0 +1,5 @@
+MKDIR //usr///
+MKDIR ///usr//local///
+TOUCH ///usr//local///a.txt 3
+LS /usr/local//
+INFO ///usr//local/./../local//

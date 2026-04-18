@@ -1,0 +1,3 @@
+TOUCH /a.txt 1
+TOUCH /a.txt 7
+INFO /a.txt

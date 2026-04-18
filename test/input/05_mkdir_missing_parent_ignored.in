@@ -1,0 +1,3 @@
+TOUCH /ok.txt 1
+MKDIR /missing/child
+LS /
