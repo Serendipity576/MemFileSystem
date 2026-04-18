@@ -62,7 +62,10 @@ public class MemFs {
             Node node = existing.get();
 
             if (node.isDirectory()) {
-                throw new FsException("path is a directory: " + path);
+                parentDir.removeChild(fileName);
+                FileNode newFile = new FileNode(fileName, parentDir, size);
+                parentDir.addChild(newFile);
+                return;
             }
 
             FileNode file = (FileNode) node;

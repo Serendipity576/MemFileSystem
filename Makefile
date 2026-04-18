@@ -9,7 +9,7 @@ run: compile
 
 ifeq ($(OS),Windows_NT)
 compile:
-	powershell -NoProfile -Command "if (Test-Path '$(OUT_DIR)') { Remove-Item '$(OUT_DIR)' -Recurse -Force }; New-Item -ItemType Directory -Path '$(OUT_DIR)' | Out-Null; $$javaFiles = Get-ChildItem -Path '$(SRC_DIR)' -Filter '*.java' -Recurse | Select-Object -ExpandProperty FullName; & '$(JAVAC)' -g:lines,vars,source -d '$(OUT_DIR)' $$javaFiles"
+	powershell -NoProfile -Command "if (Test-Path '$(OUT_DIR)') { Remove-Item '$(OUT_DIR)' -Recurse -Force }; New-Item -ItemType Directory -Path '$(OUT_DIR)' | Out-Null; & '$(JAVAC)' -g:lines,vars,source -d '$(OUT_DIR)' (Get-ChildItem -Path '$(SRC_DIR)' -Filter '*.java' -Recurse | Select-Object -ExpandProperty FullName)"
 
 clean:
 	powershell -NoProfile -Command "if (Test-Path '$(OUT_DIR)') { Remove-Item '$(OUT_DIR)' -Recurse -Force }"
@@ -30,7 +30,7 @@ test: compile
 
 ifeq ($(OS),Windows_NT)
 submit:
-	powershell -NoProfile -Command "if (Test-Path 'submission') { Remove-Item 'submission' -Recurse -Force }; New-Item -ItemType Directory -Path 'submission/src' -Force | Out-Null; Copy-Item 'src/*' 'submission/src' -Recurse -Force; if (Test-Path 'submission.zip') { try { Remove-Item 'submission.zip' -Force -ErrorAction Stop } catch { Write-Error 'submission.zip 被占用，无法覆盖。请关闭占用该文件的程序后重试。'; exit 1 } }; tar -a -cf submission.zip -C . submission; if ($$LASTEXITCODE -ne 0) { exit $$LASTEXITCODE }; Write-Output 'Created submission.zip'"
+	powershell -NoProfile -Command "if (Test-Path 'submission') { Remove-Item 'submission' -Recurse -Force }; New-Item -ItemType Directory -Path 'submission/src' -Force | Out-Null; Copy-Item 'src/*' 'submission/src' -Recurse -Force; if (Test-Path 'submission.zip') { try { Remove-Item 'submission.zip' -Force -ErrorAction Stop } catch { Write-Error 'submission.zip 被占用，无法覆盖。请关闭占用该文件的程序后重试。'; exit 1 } }; tar -a -cf submission.zip -C . submission; if (!(Test-Path 'submission.zip')) { exit 1 }; Write-Output 'Created submission.zip'"
 else
 submit:
 	mkdir -p submission/src

@@ -74,7 +74,6 @@ public class DirectoryNode extends AbstractNode {
     }
 
     public Optional<Node> removeChild(String name) {
-        // TODO
-        return null;
+        return Optional.ofNullable(children.remove(name));
     }
 }
