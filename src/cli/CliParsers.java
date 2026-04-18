@@ -43,6 +43,9 @@ public class CliParsers {
                 case "INFO":
                     info(args);
                     break;
+                case "TREE":
+                    tree(args);
+                    break;
                 default:
                     // 暂时不需要报错
                     // System.out.println("unknown command: " + command);
@@ -97,5 +100,15 @@ public class CliParsers {
         String path = args[1];
 
         fs.info(path);
+    }
+
+    private void tree(String[] args) {
+        if (args.length != 2) {
+            throw new IllegalArgumentException("USAGE: TREE <PATH>");
+        }
+
+        String path = args[1];
+
+        fs.tree(path);
     }
 }

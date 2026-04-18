@@ -97,6 +97,52 @@ public class MemFs {
         System.out.println(node.size(new SizeContext(followLinks)));
     }
 
+    public void tree(String path) {
+        Node start = resolve(path);
+        printTree(start, "", true, true);
+    }
+
+    private void printTree(Node node, String prefix, boolean isLast, boolean isRootLine) {
+        String branch = isRootLine ? "" : (isLast ? "`-- " : "|-- ");
+        System.out.println(prefix + branch + renderTreeLabel(node, isRootLine));
+
+        if (node.isDirectory() == false) {
+            return;
+        }
+
+        List<Node> children = new ArrayList<>(node.list());
+        children.sort(Comparator.comparing(Node::name));
+
+        String nextPrefix;
+        if (isRootLine) {
+            nextPrefix = "";
+        } else {
+            nextPrefix = prefix + (isLast ? "    " : "|   ");
+        }
+
+        for (int i = 0; i < children.size(); i++) {
+            Node child = children.get(i);
+            boolean childIsLast = (i == children.size() - 1);
+            printTree(child, nextPrefix, childIsLast, false);
+        }
+    }
+
+    private String renderTreeLabel(Node node, boolean isRootLine) {
+        if (node.isFile()) {
+            return node.name() + " (" + node.size(new SizeContext(true)) + ")";
+        }
+
+        if (node.parent() == null) {
+            return "/";
+        }
+
+        if (isRootLine) {
+            return node.path() + "/";
+        }
+
+        return node.name() + "/";
+    }
+
     private Node resolve(String path) {
         String normalizedPath = PathUtil.normalize(path);
 
