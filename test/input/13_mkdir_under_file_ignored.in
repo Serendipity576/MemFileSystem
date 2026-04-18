@@ -1,0 +1,4 @@
+TOUCH /a 1
+MKDIR /a/b
+LS /
+INFO /

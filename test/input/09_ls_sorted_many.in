@@ -1,0 +1,5 @@
+TOUCH /z 1
+TOUCH /a 1
+MKDIR /m
+TOUCH /b 1
+LS /

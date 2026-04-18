@@ -1,0 +1,9 @@
+MKDIR /a
+MKDIR /a/b
+MKDIR /a/c
+TOUCH /a/b/f1 3
+TOUCH /a/b/f2 4
+TOUCH /a/c/f3 5
+INFO /a/b
+INFO /a
+INFO /

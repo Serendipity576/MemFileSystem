@@ -1,5 +1,3 @@
-package fs.node;
-
 import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.Set;
@@ -24,5 +22,4 @@ public final class SizeContext {
     public boolean markVisited(Node node) {
         return visited.add(node);
     }
-
 }

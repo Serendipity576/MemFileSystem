@@ -1,5 +1,3 @@
-package fs.node;
-
 import java.util.List;
 
 public interface Node {
@@ -26,5 +24,4 @@ public interface Node {
     default boolean isLink() {
         return type() == NodeType.LINK;
     }
-
 }

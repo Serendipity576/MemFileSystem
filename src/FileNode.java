@@ -1,5 +1,3 @@
-package fs.node;
-
 import java.util.List;
 
 public class FileNode extends AbstractNode {

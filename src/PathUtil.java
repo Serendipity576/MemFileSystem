@@ -1,5 +1,3 @@
-package util;
-
 import java.util.ArrayDeque;
 import java.util.Deque;
 
@@ -68,5 +66,4 @@ public final class PathUtil {
         int lastSlash = path.lastIndexOf('/');
         return path.substring(lastSlash + 1);
     }
-
 }

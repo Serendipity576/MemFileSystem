@@ -1,4 +1,3 @@
-package fs.node;
 public abstract class AbstractNode implements Node {
     private final String name;
     private final DirectoryNode parent;
@@ -30,5 +29,4 @@ public abstract class AbstractNode implements Node {
     public DirectoryNode parent() {
         return parent;
     }
-
 }

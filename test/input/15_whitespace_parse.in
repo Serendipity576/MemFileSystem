@@ -1,0 +1,4 @@
+   MKDIR    /usr
+TOUCH    /usr/a.txt      5
+   LS     /usr
+   INFO   /usr

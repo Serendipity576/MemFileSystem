@@ -1,0 +1,4 @@
+MKDIR /usr
+TOUCH /usr 10
+INFO /usr
+INFO /
