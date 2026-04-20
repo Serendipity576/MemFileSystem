@@ -11,20 +11,26 @@ public class MemFs {
     }
 
     public void mkdir(String path) {
+        path = PathUtil.normalize(path);
+        if ("/".equals(path)) {
+            return;
+        }
+
         String parentPath = PathUtil.parentPath(path);
         String fileName = PathUtil.fileName(path);
         Node parentNode = resolve(parentPath);
         
         if (parentNode.isDirectory() == false) {
-            throw new FsException("invalid parent path:" + parentPath);
+            throw new FsException("invalid parent path:" + path);
         }
         
         DirectoryNode parentDir = (DirectoryNode) parentNode;
         DirectoryNode child = new DirectoryNode(fileName, parentDir);
-        parentDir.addChild(child);
+        parentDir.putChild(child);
     }
 
     public void ls(String path) {
+        path = PathUtil.normalize(path);
         Node node = resolve(path);
         List<Node> children = new ArrayList<>(node.list());
         children.sort(Comparator.comparing(Node::name));
@@ -35,43 +41,33 @@ public class MemFs {
     }
 
     public void touch(String path, long size) {
+        path = PathUtil.normalize(path);
+        if ("/".equals(path)) {
+            return;
+        }
+
         String parentPath = PathUtil.parentPath(path);
         String fileName = PathUtil.fileName(path);
         Node parentNode = resolve(parentPath);
 
         if (parentNode.isDirectory() == false) {
-            throw new FsException("invalid parent path:" + parentPath);
+            throw new FsException("invalid parent path:" + path);
         }
 
-        DirectoryNode parentDir = (DirectoryNode) parentNode;    
-        Optional<Node> existing = parentDir.child(fileName);
-
-        if (existing.isPresent()) {
-            Node node = existing.get();
-
-            if (node.isDirectory()) {
-                throw new FsException("path is a directory: " + path);
-            }
-
-            FileNode file = (FileNode) node;
-            file.touch(size);
-            return;
-        }
-
+        DirectoryNode parentDir = (DirectoryNode) parentNode;
         FileNode newFile = new FileNode(fileName, parentDir, size);
-        parentDir.addChild(newFile);
+        parentDir.putChild(newFile);
     }
 
     public void info(String path) {
+        path = PathUtil.normalize(path);
         Node node = resolve(path);
 
         System.out.println(node.size(null));
     }
 
     private Node resolve(String path) {
-        if (path == null || path.isEmpty()) {
-            throw new FsException("path is empty");
-        }
+        path = PathUtil.normalize(path);
 
         Node current = root;
         String[] parts =  path.split("/");
@@ -83,10 +79,14 @@ public class MemFs {
             if (current.isDirectory() == false) {
                 throw new FsException("not a directory in path: " + path);
             }
-            Node child = ((DirectoryNode) current)
-                        .child(part)
-                        .orElseThrow(() -> new FsException("path not found: " + path));
-            current = child;
+
+            Optional<Node> existing = ((DirectoryNode) current).child(part);
+            if (existing.isPresent()) {
+                Node child = existing.get();
+                current = child;
+            } else {
+                throw new FsException("file not exist:" + path);
+            }
         }
         return current;
     }

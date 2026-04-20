@@ -5,10 +5,12 @@ public class FileNode extends AbstractNode {
 
     public FileNode(String name, DirectoryNode parent, long size) {
         super(name, parent);
+        validateSize(size);
         this.size = size;
     }
 
     public void touch(long size) {
+        validateSize(size);
         this.size = size;
     }
 
@@ -25,5 +27,11 @@ public class FileNode extends AbstractNode {
     @Override
     public List<Node> list() {
         return List.of(this);
+    }
+
+    private void validateSize(long size) {
+        if (size < 0) {
+            throw new IllegalArgumentException("invalid file size: " + size);
+        }
     }
 }
