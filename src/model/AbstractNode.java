@@ -1,3 +1,5 @@
+package model;
+
 public abstract class AbstractNode implements Node {
     private final String name;
     private final DirectoryNode parent;

@@ -1,7 +1,8 @@
+package model;
+
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -23,6 +24,10 @@ public class DirectoryNode extends AbstractNode {
 
     @Override
     public long size(SizeContext ctx) {
+        if (!ctx.visit(this)) {
+            return 0L;
+        }
+
         long total = 0L;
         for (Node child : children.values()) {
             total += child.size(ctx);
@@ -30,34 +35,19 @@ public class DirectoryNode extends AbstractNode {
         return total;
     }
 
-    @Override
-    public List<Node> list() {
-        return new ArrayList<>(children());
-    }
-
     public Collection<Node> children() {
-        return children.values();
+        return new ArrayList<>(children.values());
     }
 
     public Optional<Node> child(String name) {
         return Optional.ofNullable(children.get(name));
     }
 
-    public boolean hasChild(String name) {
-        return children.containsKey(name);
-    }
-
     public void putChild(Node child) {
         children.put(child.name(), child);
     }
 
-    public class DuplicateChildException extends RuntimeException {
-        public DuplicateChildException(String message) {
-            super(message);
-        }
-    }
-
-    public Optional<Node> removeChild(String name) {
-        return Optional.ofNullable(children.remove(name));
+    public void removeChild(String name) {
+        children.remove(name);
     }
 }

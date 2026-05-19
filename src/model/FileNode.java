@@ -1,7 +1,7 @@
-import java.util.List;
+package model;
 
 public class FileNode extends AbstractNode {
-    long size;
+    private long size;
 
     public FileNode(String name, DirectoryNode parent, long size) {
         super(name, parent);
@@ -21,15 +21,14 @@ public class FileNode extends AbstractNode {
 
     @Override
     public long size(SizeContext ctx) {
+        if (!ctx.visit(this)) {
+            return 0L;
+        }
+
         return size;
     }
 
-    @Override
-    public List<Node> list() {
-        return List.of(this);
-    }
-
-    private void validateSize(long size) {
+    private static void validateSize(long size) {
         if (size < 0) {
             throw new IllegalArgumentException("invalid file size: " + size);
         }

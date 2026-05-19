@@ -1,3 +1,7 @@
+package cli;
+
+import core.MemFs;
+
 import java.util.Scanner;
 
 public class CliParsers {
@@ -39,13 +43,22 @@ public class CliParsers {
                 case "INFO":
                     info(args);
                     break;
+                case "FIND":
+                    find(args);
+                    break;
+                case "RM":
+                    rm(args);
+                    break;
+                case "LINK":
+                    link(args);
+                    break;
                 default:
-                    // 暂时不需要报错
+                    // 不需要报错
                     // System.out.println("unknown command: " + command);
                     break;
             }
         } catch (Exception e) {
-            // 暂时不需要报错
+            // 不需要报错
             // System.out.println("error: " + e.getMessage());
         }
     }
@@ -70,7 +83,7 @@ public class CliParsers {
         }
 
         String path = args[1];
-        long size = Long.valueOf(args[2]);
+        long size = Long.parseLong(args[2]);
 
         fs.touch(path, size);
     }
@@ -82,7 +95,9 @@ public class CliParsers {
 
         String path = args[1];
 
-        fs.ls(path);
+        for (String name : fs.ls(path)) {
+            System.out.println(name);
+        }
     }
 
     private void info(String[] args) {
@@ -92,6 +107,40 @@ public class CliParsers {
 
         String path = args[1];
 
-        fs.info(path);
+        System.out.println(fs.info(path));
+    }
+
+    private void find(String[] args) {
+        if (args.length != 3) {
+            throw new IllegalArgumentException("USAGE: FIND <PATH> <name>");
+        }
+
+        String path = args[1];
+        String name = args[2];
+
+        for (String file: fs.find(path, name)) {
+            System.out.println(file);
+        }
+    }
+
+    private void rm(String[] args) {
+        if (args.length != 2) {
+            throw new IllegalArgumentException("USAGE: RM <PATH>");
+        }
+
+        String path = args[1];
+
+        fs.rm(path);
+    }
+
+    private void link(String[] args) {
+        if (args.length != 3) {
+            throw new IllegalArgumentException("USAGE: LINK  <srcPath> <dstPath>");
+        }
+
+        String srcPath = args[1];
+        String dstPath = args[2];
+
+        fs.link(srcPath, dstPath);
     }
 }

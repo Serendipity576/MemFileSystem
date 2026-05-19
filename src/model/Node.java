@@ -1,4 +1,4 @@
-import java.util.List;
+package model;
 
 public interface Node {
     String name();
@@ -9,9 +9,11 @@ public interface Node {
 
     NodeType type();
 
-    long size(SizeContext ctx);
+    default long size() {
+        return size(new SizeContext());
+    }
 
-    List<Node> list();
+    long size(SizeContext ctx);
 
     default boolean isFile() {
         return type() == NodeType.FILE;
@@ -24,5 +26,4 @@ public interface Node {
     default boolean isLink() {
         return type() == NodeType.LINK;
     }
-
 }
